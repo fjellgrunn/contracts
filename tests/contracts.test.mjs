@@ -103,3 +103,38 @@ test("zero groups, deleted marker and safe total overflow", () => {
   a.equal(row[1], false);
   a.match(row[0], /entry/);
 });
+
+test("portable ordering and grouping preserve non-BMP and private-use text", () => {
+  const changed = structuredClone(entries);
+  const expenses = changed.filter((r) => r.key.kt === "entry");
+  expenses[0].category = "🚲";
+  expenses[1].category = "\ue000";
+  const contract = {
+    ...lr,
+    checks: [
+      {
+        name: "groups",
+        op: "sum",
+        from: "entry",
+        columns: ["category"],
+        value: "amountMinor",
+        expected: [
+          ["\ue000", -2300],
+          ["🚲", -1250],
+        ],
+      },
+    ],
+  };
+  const report = facts(l, changed, contract);
+  a.deepEqual(report.groups, contract.checks[0].expected);
+  a.ok(verify(l, contract, report).ok);
+  a.deepEqual(facts(l, changed.toReversed(), contract), report);
+});
+test("integral zero is one posting and numeric spelling is immaterial", () => {
+  const copy = structuredClone(entries);
+  copy[2].key.pk = -0;
+  const got = facts(l, copy, lr);
+  a.equal(got.postings[0][0], 0);
+  a.ok(verify(l, lr, got).ok);
+  a.ok(compare(l, entries, copy).ok);
+});

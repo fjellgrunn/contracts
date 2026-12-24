@@ -166,10 +166,7 @@ function lookup(
       return row[path.terminal] as Scalar;
   }
 }
-function compareBytes(a: Row, b: Row) {
-  const enc = new TextEncoder(),
-    x = enc.encode(JSON.stringify(a)),
-    y = enc.encode(JSON.stringify(b));
+function compareBytes(x: Uint8Array, y: Uint8Array) {
   for (let i = 0; i < Math.min(x.length, y.length); i++)
     if (x[i] !== y[i]) return x[i]! - y[i]!;
   return x.length - y.length;
@@ -199,7 +196,14 @@ export function facts(d: Domain, raw: unknown, input: unknown): Answers {
         requireRule(Number.isSafeInteger(Number(n)), "OVERFLOW");
         out.push([...row, Number(n)]);
       }
-      return [c.name, out.sort(compareBytes)];
+      // Match the Python and Rust compact UTF-8 order. Encode each tuple
+      // once, including when many records share a long identity prefix.
+      const enc = new TextEncoder();
+      const ordered = out
+        .map((row) => ({ row, bytes: enc.encode(JSON.stringify(row)) }))
+        .sort((a, b) => compareBytes(a.bytes, b.bytes))
+        .map(({ row }) => row);
+      return [c.name, ordered];
     }),
   );
 }

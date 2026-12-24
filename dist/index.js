@@ -116,8 +116,7 @@ function lookup(record, path, index) {
             return row[path.terminal];
     }
 }
-function compareBytes(a, b) {
-    const enc = new TextEncoder(), x = enc.encode(JSON.stringify(a)), y = enc.encode(JSON.stringify(b));
+function compareBytes(x, y) {
     for (let i = 0; i < Math.min(x.length, y.length); i++)
         if (x[i] !== y[i])
             return x[i] - y[i];
@@ -147,7 +146,14 @@ export function facts(d, raw, input) {
             requireRule(Number.isSafeInteger(Number(n)), "OVERFLOW");
             out.push([...row, Number(n)]);
         }
-        return [c.name, out.sort(compareBytes)];
+        // Match the Python and Rust compact UTF-8 order. Encode each tuple
+        // once, including when many records share a long identity prefix.
+        const enc = new TextEncoder();
+        const ordered = out
+            .map((row) => ({ row, bytes: enc.encode(JSON.stringify(row)) }))
+            .sort((a, b) => compareBytes(a.bytes, b.bytes))
+            .map(({ row }) => row);
+        return [c.name, ordered];
     }));
 }
 /** Compare independent API or SQL results as multisets. No record contents in reports. */
