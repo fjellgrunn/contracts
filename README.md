@@ -1,4 +1,10 @@
+[![Fjell Contracts · TypeScript. Check the answers an API returns.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/contracts.jpg)](https://getfjell.com/contracts.html?language=typescript)
+
+[Field guide](https://getfjell.com/contracts.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-contracts) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-contracts) · [Playbook](https://github.com/fjellgrunn/contracts/blob/d64bb757c7edc165b1723b173d36f56ebae78b88/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Contracts · TypeScript
+
+> Protect an application answer during a migration. Keep the number of rows fixed, change a join and check whether the winning team changes.
 
 A transfer can preserve every record and still change the answer to “Who won?”.
 Test the business answers independently of a full snapshot comparison. Each
