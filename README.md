@@ -1,15 +1,24 @@
-[![Fjell Contracts · TypeScript. Check the answers an API returns.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/contracts.jpg)](https://getfjell.com/contracts.html?language=typescript)
+# @fjell/contracts · TypeScript
 
-[Field guide](https://getfjell.com/contracts.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-contracts) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-contracts) · [Playbook](https://github.com/fjellgrunn/contracts/blob/d64bb757c7edc165b1723b173d36f56ebae78b88/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+Checks stored Items and observed query results against explicit expectations. Reports differences in records and API responses separately.
 
-# Fjell Contracts · TypeScript
+[Source release 0.1.0](https://github.com/fjellgrunn/contracts/tree/d64bb757c7edc165b1723b173d36f56ebae78b88) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-> Protect an application answer during a migration. Keep the number of rows fixed, change a join and check whether the winning team changes.
+## Check query results
 
-A transfer can preserve every record and still change the answer to “Who won?”.
-Test the business answers independently of a full snapshot comparison. Each
-implementation evaluates the same declarations and can check answers obtained
-from a different system, including SQL and a live application query.
+Group entries by account and currency. Check both the posting count and the total amount in minor units. Swapping the parents of equal-value postings can preserve every total. An independent check of each posting and its parent detects that change.
+
+**Public API** · `facts`, `verify`, `audit`, `compare`
+
+## Install in an application
+
+Use Node.js 22.14+ or 24 with npm. Install this source archive in your application and commit the lockfile.
+
+```sh
+npm install --save-exact @fjell/contracts@https://codeload.github.com/fjellgrunn/contracts/tar.gz/d64bb757c7edc165b1723b173d36f56ebae78b88
+```
+
+[API reference](https://getfjell.com/contracts.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-contracts) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-contracts)
 
 **Source release 0.1.0** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [Rust](https://github.com/fjellgrunn/rust-contracts) · [Python](https://github.com/fjellgrunn/python-contracts)
 
@@ -31,16 +40,9 @@ See [the working example](examples/demo.mjs).
 
 ## Read the fixtures
 
-[Cup](fixtures/cup-contract.json) reads appearances through their original
-registration to credit the correct team and player. Compare the [27 starting
-Items](fixtures/cup-items.json) to [28 after Mina moves](fixtures/cup-transfer.json).
-One registration is closed and one added. The three historical answers remain
-unchanged. Reassign the first goal to Jon. The score still passes, but the
-scorers check finds two missing tuples and two unexpected tuples.
+[Ledger](fixtures/ledger-contract.json) verifies the account balance in minor units grouped by account and currency, individual postings and the count. Compare the [domain](fixtures/ledger.json) with the contract before changing a query.
 
-[Ledger](fixtures/ledger-contract.json) verifies the account balance in minor
-units grouped by account and currency, the individual postings and the count.
-Read [the domain](fixtures/ledger.json) alongside the contract.
+[Historical references](fixtures/cup-contract.json) compares [27 starting Items](fixtures/cup-items.json) with [28 after a change](fixtures/cup-transfer.json). One record is closed and one added. All three historical results must remain unchanged. In the negative example, changing the reference preserves the total but produces two missing tuples and two unexpected tuples.
 
 ## Contract version 1
 
@@ -69,7 +71,5 @@ Reports contain names and counts only. Treat raw facts as sensitive.
 These are explicit application acceptance criteria. Review expected tuples
 independently. Deriving both sides from the same potentially incorrect reader
 can conceal an error.
-
-
 
 The synthetic Cup and Ledger records are adapted from [example-team](https://github.com/fjellgrunn/example-team/tree/785acd728d555d5a5e91841f5bb22b3ba64e72cc/fixtures) under Apache-2.0.
